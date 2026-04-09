@@ -34,7 +34,18 @@ const createReservationSchema = z.object({
   start_time: z.string().min(1, 'Start time is required'),
   end_time: z.string().min(1, 'End time is required'),
   notes: z.string().max(500).default(''),
-})
+}).refine(
+  (data) => {
+    if (!data.start_time || !data.end_time) return true
+    const start = new Date(data.start_time)
+    const end = new Date(data.end_time)
+    return end > start
+  },
+  {
+    message: 'End time must be after start time',
+    path: ['end_time'],
+  }
+)
 
 type CreateReservationFormValues = z.infer<typeof createReservationSchema>
 
@@ -47,7 +58,7 @@ export function CreateReservationModal({
   open,
   onOpenChange,
 }: CreateReservationModalProps) {
-  const { data: resources } = useResources({ per_page: 100 })
+  const { data: resourcesData, isLoading: isLoadingResources } = useResources({ per_page: 100 })
   const createReservation = useCreateReservation()
 
   const {
@@ -138,7 +149,7 @@ export function CreateReservationModal({
     availability && quantity > availability.available_quantity
 
   const serverError = getErrorMessage()
-  const selectedResource = resources?.data?.find((r) => r.id === resourceId)
+  const selectedResource = resourcesData?.data?.find((r) => r.id === resourceId)
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -150,16 +161,22 @@ export function CreateReservationModal({
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="resource_id">Resource</Label>
-            <Select value={resourceId || ''} onValueChange={handleResourceChange}>
+            <Select value={resourceId || ''} onValueChange={handleResourceChange} disabled={isLoadingResources}>
               <SelectTrigger id="resource_id">
-                <SelectValue placeholder="Select a resource" />
+                <SelectValue placeholder={isLoadingResources ? "Loading resources..." : "Select a resource"} />
               </SelectTrigger>
               <SelectContent>
-                {resources?.data?.map((resource) => (
-                  <SelectItem key={resource.id} value={resource.id}>
-                    {resource.name}
-                  </SelectItem>
-                ))}
+                {resourcesData?.data && resourcesData.data.length > 0 ? (
+                  resourcesData.data.map((resource) => (
+                    <SelectItem key={resource.id} value={resource.id}>
+                      {resource.name}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <div className="p-2 text-sm text-muted-foreground">
+                    {isLoadingResources ? 'Loading...' : 'No resources available'}
+                  </div>
+                )}
               </SelectContent>
             </Select>
             {errors.resource_id && (
