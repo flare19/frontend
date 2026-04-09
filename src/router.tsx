@@ -16,12 +16,18 @@ import DashboardPage from '@/pages/dashboard/DashboardPage'
 // Inventory
 import InventoryListPage from '@/pages/inventory/InventoryListPage'
 import InventoryItemPage from '@/pages/inventory/InventoryItemPage'
+import CategoriesPage from '@/pages/inventory/CategoriesPage'
+import LocationsPage from '@/pages/inventory/LocationsPage'
+import TransactionsPage from '@/pages/inventory/TransactionsPage'
+
+// Users
+import MyProfilePage from '@/pages/users/myProfilePage'
+import { UsersListPage } from '@/pages/users/usersListPage'
+import UserDetailPage from '@/pages/users/UserDetailPage'
 
 // Placeholders — replaced when modules are implemented
 const BookingsListPage = () => <div>Bookings</div>
 const BookingDetailPage = () => <div>Booking Detail</div>
-const UsersListPage = () => <div>Users</div>
-const UserDetailPage = () => <div>User Detail</div>
 const AuditPage = () => <div>Audit</div>
 const AnalyticsPage = () => <div>Analytics</div>
 
@@ -60,9 +66,13 @@ export const router = createBrowserRouter([
         children: [
           { path: '/dashboard', element: <DashboardPage /> },
           { path: '/inventory', element: <InventoryListPage /> },
+          { path: '/inventory/categories', element: <CategoriesPage /> },
+          { path: '/inventory/locations', element: <LocationsPage /> },
+          { path: '/inventory/transactions', element: <TransactionsPage /> },
           { path: '/inventory/:id', element: <InventoryItemPage /> },
           { path: '/bookings', element: <BookingsListPage /> },
           { path: '/bookings/:id', element: <BookingDetailPage /> },
+          { path: '/profile', element: <MyProfilePage /> },
         ],
       },
     ],
